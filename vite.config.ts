@@ -1,4 +1,3 @@
-import { sentryVitePlugin } from '@sentry/vite-plugin'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { visualizer } from 'rollup-plugin-visualizer'
@@ -7,9 +6,6 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 import { htmlSiteUrl } from './src/plugins/html-site-url'
 import { securityHeaders } from './src/plugins/security-headers'
-import { resolveSentryBuild } from './src/plugins/sentry-build'
-
-const sentryBuild = resolveSentryBuild(process.env)
 
 export default defineConfig({
   plugins: [
@@ -116,28 +112,6 @@ export default defineConfig({
           }),
         ]
       : []),
-    ...(sentryBuild
-      ? [
-          sentryVitePlugin({
-            org: sentryBuild.org,
-            project: sentryBuild.project,
-            authToken: sentryBuild.authToken,
-            sourcemaps: {
-              assets: './dist/**',
-              ignore: ['node_modules'],
-              filesToDeleteAfterUpload: ['./dist/**/*.map'],
-            },
-            release: {
-              name: sentryBuild.release,
-              setCommits: {
-                auto: true,
-                ignoreMissing: true,
-              },
-            },
-            telemetry: false,
-          }),
-        ]
-      : []),
     ...(process.env.ANALYZE === 'true'
       ? [
           visualizer({
@@ -163,15 +137,12 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    // Generated only when uploaded: the plugin deletes them after upload, so a
-    // build without Sentry would otherwise publish its .map files.
-    sourcemap: sentryBuild ? 'hidden' : false,
+    sourcemap: false,
     target: 'es2022',
     rollupOptions: {
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom'],
-          'vendor-sentry': ['@sentry/react'],
         },
         assetFileNames: assetInfo => {
           if (!assetInfo.name) return `assets/[name]-[hash][extname]`
