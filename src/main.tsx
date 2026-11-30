@@ -6,38 +6,10 @@ import App from './App.tsx'
 import './index.css'
 import { initWebVitals } from './utils/webVitals.ts'
 
-if (import.meta.env.PROD) {
-  const initSentryDeferred = async () => {
-    const { initSentry } = await import('./utils/sentry.tsx')
-    initSentry()
-  }
-
-  // Delay Sentry initialization until after First Contentful Paint
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(initSentryDeferred, { timeout: 3000 })
-  } else {
-    setTimeout(initSentryDeferred, 2000)
-  }
-}
-
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(async error => {
-      try {
-        const Sentry = await import('@sentry/react')
-        Sentry.captureException(error, {
-          tags: { component: 'service-worker' },
-          contexts: {
-            serviceWorker: {
-              action: 'registration',
-              environment: 'production',
-            },
-          },
-        })
-      } catch {
-        // Sentry unavailable; swallow gracefully
-      }
-    })
+    // Sem o service worker o site continua funcionando, só sem cache offline.
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
   })
 } else if ('serviceWorker' in navigator && !import.meta.env.PROD) {
   navigator.serviceWorker
