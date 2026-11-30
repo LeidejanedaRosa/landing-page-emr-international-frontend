@@ -97,11 +97,6 @@ jobs:
         run: npm run build
         env:
           NODE_ENV: production
-          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
-          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
-          VITE_APP_VERSION: ${{ github.sha }}
 
       - name: Run security audit (production dependencies only)
         # Only the production dependency tree ships in the bundle — kept as
