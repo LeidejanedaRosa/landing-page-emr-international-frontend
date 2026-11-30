@@ -19,7 +19,6 @@ Landing page institucional da **EMR International**, empresa especializada em tr
 - [Acessibilidade](#acessibilidade)
 - [SEO e Dados Estruturados](#seo-e-dados-estruturados)
 - [Performance e PWA](#performance-e-pwa)
-- [Monitoramento de Erros (Sentry)](#monitoramento-de-erros-sentry)
 - [Qualidade de Código](#qualidade-de-código)
 - [Deploy e Produção](#deploy-e-produção)
 
@@ -63,23 +62,21 @@ Adicionalmente, há dois elementos globais:
 
 ### Dependências de Produção
 
-| Biblioteca                                                                             | Finalidade                                                                                                                           |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| **[@sentry/react](https://docs.sentry.io/platforms/javascript/guides/react/)**         | Monitoramento de erros e performance em produção. Captura exceções não tratadas, rastreia Core Web Vitals e gera alertas automáticos |
-| **[lucide-react](https://lucide.dev/)**                                                | Biblioteca de ícones SVG tree-shakeable — apenas os ícones importados entram na bundle                                               |
-| **[react-focus-lock](https://github.com/theKashey/react-focus-lock)**                  | Armadilha de foco (focus trap) para modais e menus mobile — requisito de acessibilidade WCAG 2.1                                     |
-| **[web-vitals](https://web.dev/articles/vitals)**                                      | Medição dos Core Web Vitals (LCP, FID/INP, CLS) diretamente no browser do usuário real                                               |
-| **[workbox-window](https://developer.chrome.com/docs/workbox/modules/workbox-window)** | Gerenciamento do ciclo de vida do Service Worker para a funcionalidade PWA                                                           |
+| Biblioteca                                                                             | Finalidade                                                                                       |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **[lucide-react](https://lucide.dev/)**                                                | Biblioteca de ícones SVG tree-shakeable — apenas os ícones importados entram na bundle           |
+| **[react-focus-lock](https://github.com/theKashey/react-focus-lock)**                  | Armadilha de foco (focus trap) para modais e menus mobile — requisito de acessibilidade WCAG 2.1 |
+| **[web-vitals](https://web.dev/articles/vitals)**                                      | Medição dos Core Web Vitals (LCP, FID/INP, CLS) diretamente no browser do usuário real           |
+| **[workbox-window](https://developer.chrome.com/docs/workbox/modules/workbox-window)** | Gerenciamento do ciclo de vida do Service Worker para a funcionalidade PWA                       |
 
 ### Ferramentas de Build e Dev
 
-| Ferramenta                                                                                        | Finalidade                                                                               |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **[vite-plugin-pwa](https://vite-pwa-org.netlify.app/)**                                          | Gera Service Worker com Workbox e manifesto PWA automaticamente                          |
-| **[@sentry/vite-plugin](https://docs.sentry.io/platforms/javascript/sourcemaps/uploading/vite/)** | Upload de source maps para o Sentry em produção (erros com stack trace legível)          |
-| **[rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer)**                   | Análise visual do bundle (`npm run build:analyze`) para identificar dependências pesadas |
-| **[sharp](https://sharp.pixelplumbing.com/)**                                                     | Conversão de imagens para AVIF/WebP via scripts                                          |
-| **[Storybook](https://storybook.js.org/)**                                                        | Ambiente isolado para desenvolvimento e documentação de componentes                      |
+| Ferramenta                                                                      | Finalidade                                                                               |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **[vite-plugin-pwa](https://vite-pwa-org.netlify.app/)**                        | Gera Service Worker com Workbox e manifesto PWA automaticamente                          |
+| **[rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer)** | Análise visual do bundle (`npm run build:analyze`) para identificar dependências pesadas |
+| **[sharp](https://sharp.pixelplumbing.com/)**                                   | Conversão de imagens para AVIF/WebP via scripts                                          |
+| **[Storybook](https://storybook.js.org/)**                                      | Ambiente isolado para desenvolvimento e documentação de componentes                      |
 
 ---
 
@@ -142,9 +139,7 @@ landing-page-emr-international-frontend/
 │   ├── pre-deploy-validation.sh   # Validações obrigatórias antes do deploy
 │   └── validate-seo.sh            # Validação de meta tags SEO
 ├── docs/                          # Documentação técnica adicional
-│   ├── CICD-SENTRY-CONFIGURACAO.md
-│   ├── TESTES-SEO.md
-│   └── WEB-VITALS-SENTRY-GUIA-RAPIDO.md
+│   └── TESTES-SEO.md
 ├── tests/                         # Testes E2E com Playwright
 │   ├── homepage.spec.ts
 │   ├── performance.spec.ts
@@ -267,13 +262,6 @@ Copie `.env.example` para `.env.local` e preencha conforme necessário.
 | --------------------- | ----------- | ------------------------------------------------------------------ |
 | `VITE_SITE_URL`       | Recomendada | Origem do site nas meta tags (canonical/OG/Twitter). Ver seção SEO |
 | `PLAYWRIGHT_BASE_URL` | Não         | URL base para testes E2E. Padrão: `http://localhost:3000`          |
-| `VITE_SENTRY_DSN`     | Produção    | DSN do projeto no Sentry para monitoramento de erros               |
-| `SENTRY_AUTH_TOKEN`   | CI/CD       | Token de autenticação para upload de source maps                   |
-| `SENTRY_ORG`          | CI/CD       | Slug da organização no Sentry                                      |
-| `SENTRY_PROJECT`      | CI/CD       | Nome do projeto no Sentry                                          |
-| `VITE_APP_VERSION`    | Não         | Nome da release no Sentry. Padrão: o commit do deploy (Vercel)     |
-
-Consulte [docs/CICD-SENTRY-CONFIGURACAO.md](docs/CICD-SENTRY-CONFIGURACAO.md) para o guia completo de configuração do Sentry em CI/CD.
 
 ---
 
@@ -363,7 +351,6 @@ Cada seção lazy tem seu próprio `ErrorBoundary`. Se uma seção falhar (erro 
 O Vite/Rollup divide a bundle em chunks nomeados:
 
 - `vendor-react` — React + ReactDOM (cache longo, raramente muda)
-- `vendor-sentry` — SDK do Sentry (separado para não impactar o bundle principal)
 - Cada seção lazy vira seu próprio chunk automático
 
 ### Sistema de Design (Tailwind customizado)
@@ -531,19 +518,6 @@ Plugin customizado `src/plugins/security-headers.ts` injeta headers de seguranç
 
 ---
 
-## Monitoramento de Erros (Sentry)
-
-Integração com Sentry para monitoramento em produção:
-
-- Captura automática de erros JavaScript não tratados
-- Rastreamento de Core Web Vitals (LCP, INP, CLS) via `web-vitals`
-- Source maps enviados durante o build (arquivos `.map` removidos do `dist/` após upload)
-- Release tracking automático com commits associados
-
-Consulte [docs/WEB-VITALS-SENTRY-GUIA-RAPIDO.md](docs/WEB-VITALS-SENTRY-GUIA-RAPIDO.md) para configuração detalhada.
-
----
-
 ## Qualidade de Código
 
 ### ESLint
@@ -629,13 +603,11 @@ ANALYZE=true npm run build
 
 ## Documentação Adicional
 
-| Documento                                                                      | Conteúdo                                                                                |
-| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| [Claude.md](Claude.md)                                                         | Diretrizes completas do projeto para o agente Claude Code — stack, padrões, arquitetura |
-| [docs/WEB-VITALS-SENTRY-GUIA-RAPIDO.md](docs/WEB-VITALS-SENTRY-GUIA-RAPIDO.md) | Configuração de Web Vitals + Sentry para monitoramento de performance                   |
-| [docs/CICD-SENTRY-CONFIGURACAO.md](docs/CICD-SENTRY-CONFIGURACAO.md)           | Configuração completa de CI/CD e Sentry                                                 |
-| [docs/TESTES-SEO.md](docs/TESTES-SEO.md)                                       | Guia de testes SEO e acessibilidade                                                     |
-| [tests/seo/README.md](tests/seo/README.md)                                     | Documentação detalhada das suites de teste SEO/acessibilidade                           |
+| Documento                                  | Conteúdo                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [Claude.md](Claude.md)                     | Diretrizes completas do projeto para o agente Claude Code — stack, padrões, arquitetura |
+| [docs/TESTES-SEO.md](docs/TESTES-SEO.md)   | Guia de testes SEO e acessibilidade                                                     |
+| [tests/seo/README.md](tests/seo/README.md) | Documentação detalhada das suites de teste SEO/acessibilidade                           |
 
 ---
 
