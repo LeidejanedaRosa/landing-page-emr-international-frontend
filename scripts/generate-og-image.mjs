@@ -6,7 +6,7 @@
  * Output: public/social-image.jpg — 1200x630 (the 1.91:1 ratio LinkedIn,
  * Facebook and WhatsApp expect for `summary_large_image`).
  *
- * Reproducible on purpose: rerun `npm run og:image` whenever the brand assets
+ * Reproducible on purpose: rerun `pnpm run og:image` whenever the brand assets
  * or the tagline change, then commit the regenerated file.
  *
  * Text is rendered with Liberation Sans (metric-compatible with Arial, present

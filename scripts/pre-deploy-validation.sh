@@ -88,7 +88,7 @@ if [ -f public/social-image.jpg ]; then
     report_success "Social share image found (public/social-image.jpg)"
 else
     report_error "Missing public/social-image.jpg — social preview (LinkedIn/Facebook/WhatsApp) will break"
-    echo "   Run 'npm run og:image' to generate it, then commit the file"
+    echo "   Run 'pnpm run og:image' to generate it, then commit the file"
 fi
 
 if [ -f .env.production ] && ! grep -qE '^VITE_SITE_URL=[[:space:]]*[^[:space:]]' .env.production; then
@@ -112,7 +112,7 @@ echo "🏗️  Checking build configuration..."
 if [ -f "dist/index.html" ]; then
     report_success "Build artifacts found in dist/"
 else
-    report_warning "No build artifacts found. Run 'npm run build' before deployment"
+    report_warning "No build artifacts found. Run 'pnpm run build' before deployment"
 fi
 
 # Check 5: Check for console.log statements

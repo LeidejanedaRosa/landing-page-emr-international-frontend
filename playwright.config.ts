@@ -9,7 +9,7 @@ export default defineConfig({
   /*
    * performance.spec.ts measures Core Web Vitals and must run against a
    * production build on Chromium only — that is playwright.perf.config.ts
-   * (`npm run test:e2e:perf`). Running it here (dev server, every browser)
+   * (`pnpm run test:e2e:perf`). Running it here (dev server, every browser)
    * produces meaningless, flaky timings.
    */
   testIgnore: '**/performance.spec.ts',
@@ -87,7 +87,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: 'npm run dev',
+        command: 'pnpm run dev',
         url: 'http://localhost:3000',
         reuseExistingServer: !process.env.CI,
         timeout: 120 * 1000,
