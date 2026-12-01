@@ -4,6 +4,50 @@ Registro de decisões de tooling, configuração e arquitetura com contexto, alt
 
 ---
 
+## 2026-12-01 — `@lhci/cli` 0.16 e fim das exceções do audit
+
+**Contexto**: o `npm audit` apontava 16 pacotes (1 critical, 6 high). 11 deles vinham de uma
+cadeia só: `@lhci/cli` 0.15 → `lighthouse` 12 → `puppeteer-core` → `extract-zip`, que não tem
+correção publicada. Por isso `GHSA-jmr9-qjv8-65gv` e `GHSA-7pqw-9j4j-h8q3` estavam aceitas desde
+2026-09-18. O `@lhci/cli` 0.16 traz o `lighthouse` 13, e o `puppeteer` novo não usa mais o
+`extract-zip`. O job "Performance Tests" já instalava a última versão do lhci
+(`npm install -g @lhci/cli`), então o Lighthouse 13 já passava no CI.
+
+**Decisão**:
+
+1. Subir o `@lhci/cli` para `^0.16.1`. Os outros 5 pacotes (`cross-spawn` critical, `glob`,
+   `minimatch`...) foram corrigidos com `npm audit fix` sem `--force`, mudando só o lockfile.
+2. Esvaziar `ACCEPTED_ADVISORIES`. O mecanismo continua: qualquer high/critical nova quebra o
+   build até ser corrigida ou aceita aqui.
+3. Remover os `overrides` que viraram código morto. Cada um foi testado tirando todos e vendo
+   o que o audit voltava a apontar:
+   - `chromium-bidi` → `zod`: o `chromium-bidi` 157 já pede `zod ^4.6.5` sozinho;
+   - `basic-ftp`, `uuid`: as versões que a árvore traz já estão acima do mínimo;
+   - `tmp`: saiu da árvore;
+   - fica só o `minimatch@>=10.0.0`: sem ele, `eslint-plugin-sonarjs` e `typescript-eslint`
+     voltam a trazer um `minimatch` com advisories high.
+
+**Aceito sem exceção formal**: `glob` 11.1.0 (GHSA-3g3m-2fjr-6pw4 e GHSA-qxr8-q827-836c, ambas
+moderate), via `vite-plugin-pwa` → `workbox-build` 7.4.1. O `workbox-build` 7.4.1 é a última
+versão e exige `glob ^11`, mas a correção só existe no `glob` 13.0.7+. Forçar o 13 por override
+trocaria a major de uma dependência do build do service worker. As duas falhas exigem controle
+do `AbortSignal` ou dos padrões `ignore`, e esses vêm da configuração do próprio projeto, não de
+entrada externa. Moderate não quebra o CI (`--audit-level high`). Revisitar quando sair um
+`workbox-build` novo.
+
+**Validação**:
+
+- `npm ci` limpo com o npm 10.8.2 do CI;
+- `npm audit`: 3 moderate, todas do `glob` acima; `npm audit --omit=dev`: 0;
+- `lhci autorun` local com o `lighthouserc.json` do projeto: todas as asserções passam.
+
+**Achados para a padronização do CI** (fora deste escopo):
+
+- `categories:pwa` não existe desde o Lighthouse 12, e a asserção nunca roda (`auditRan 0`);
+- `startServerReadyPattern: "ready"` não casa com a saída do `vite preview`.
+
+---
+
 ## 2026-11-30 — Remoção do Sentry
 
 **Contexto**: o padrão de engenharia da autora reserva o Sentry para projetos Tier 2/3, com
