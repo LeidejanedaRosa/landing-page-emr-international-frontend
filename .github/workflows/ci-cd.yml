@@ -111,9 +111,7 @@ jobs:
         # every package on the dependency path, not advisories, so a single
         # advisory in a widely shared package inflates them — hence the IDs.
         env:
-          ACCEPTED_ADVISORIES: >-
-            GHSA-jmr9-qjv8-65gv
-            GHSA-7pqw-9j4j-h8q3
+          ACCEPTED_ADVISORIES: ''
         run: |
           npm audit --json > audit.json || true
           FOUND=$(jq -r '[.vulnerabilities[].via[] | objects | select(.severity == "high" or .severity == "critical") | .url | split("/") | last] | unique | .[]' audit.json)
