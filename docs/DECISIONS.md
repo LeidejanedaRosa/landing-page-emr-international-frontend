@@ -4,6 +4,52 @@ Registro de decisões de tooling, configuração e arquitetura com contexto, alt
 
 ---
 
+## 2026-12-01 — Hooks, commitlint 21 e título do PR no formato do template
+
+**Contexto**: os hooks e o commitlint estavam diferentes do `react-vite-template`:
+
+- o `pre-push` rodava testes, `tsc -b` e o build inteiro. Hook demorado derruba o push por SSH
+  (exit 141), e o build já roda no CI;
+- o `pre-commit` usava `gitleaks protect`, que desde a 8.19 está obsoleto, e não checava a
+  versão. Até a 8.19, `gitleaks git --staged` ignora o `--staged` e varre só o histórico: um
+  segredo novo passaria como "tudo limpo";
+- nada validava o título do PR, que com o ruleset (merge commit com `PR_TITLE`) vira a mensagem
+  do commit na `main`. O título é digitado no GitHub e não passa pelo hook `commit-msg`;
+- o script `test` era `vitest` (modo watch);
+- não havia limite de tempo explícito nos testes. O `waitFor` desiste em 1 s por padrão, e com a
+  CPU disputada falha sem defeito nenhum no código.
+
+**Decisão**: copiar do template, sem adaptação:
+
+- `pre-commit`: gitleaks (`git --staged`, só com a versão 8.20 ou mais nova, checada por
+  `scripts/gitleaks-version-ok.sh`), lint-staged e `type-check`. O tipo sai do `pre-push` e passa
+  a barrar o commit, que é mais cedo;
+- `pre-push`: só `pnpm run test`, e pulado quando o push só apaga branches
+  (`scripts/push-only-deletes.sh`);
+- commitlint 21, em `commitlint.config.js` (ESM, como o resto do projeto), com cabeçalho de até
+  72 caracteres, o corte do GitHub para o título de commit;
+- `.github/workflows/pr-title.yml` valida o título já com o ` (#N)` do merge. Usa uma config
+  própria (`commitlint.pr-title.config.js`) sem os ignorados padrão, que aprovariam
+  `Revert ...` ou `Merge ...` sem checar nada. O título entra por `env:`, nunca com `${{ }}`
+  dentro do `run:` (script injection);
+- limites de tempo: `testTimeout` de 10 s (declara um teste travado; não é medida de
+  desempenho, essa é do Lighthouse), `slowTestThreshold` de 1 s (só destaca no relatório) e
+  `asyncUtilTimeout` de 3 s no `setup.ts`. O `waitFor` termina assim que a condição vale: o
+  limite só diz quando desistir. O `scripts/commitlint-config.test.mjs` tem limite próprio de
+  30 s, porque cada chamada abre um processo Node com o commitlint e chegou a 11,7 s numa máquina
+  carregada no template;
+- `test` passa a ser `vitest run`. O modo watch continua em `test:watch`.
+
+**Alternativa rejeitada**: manter o `~/.local/bin/gitleaks` como plano B no `pre-commit`. Ele
+veio do faladoria, não de uma falha real aqui: o `command -v` já encontra o binário, e o template
+não tem esse caminho.
+
+**Consequência**: o check "Título do PR (Conventional Commits)" é um job novo. O
+`setup-github.mjs` precisa rodar de novo com ele na lista de `--check`, senão o ruleset não o
+exige.
+
+---
+
 ## 2026-12-01 — CI no formato do template: 4 jobs e ruleset
 
 **Contexto**: o CI tinha 3 workflows e 7 checks exigidos pela proteção clássica da `main`. Havia
