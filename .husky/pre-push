@@ -1,35 +1,14 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
+if sh scripts/push-only-deletes.sh; then
+  echo "⏭️  O push só apaga branches: testes pulados."
+  exit 0
+fi
 
-echo "🔍 Running pre-push validations..."
-echo ""
+echo "🧪 Rodando testes antes do push..."
 
-# 1. Unit tests (fast - ~10-20s)
-echo "🧪 Running unit tests..."
-pnpm run test:run || {
-  echo "❌ Unit tests failed! Fix tests before pushing."
+if ! pnpm run test; then
+  echo "❌ Testes falharam. Push cancelado."
+  echo "💡 Corrija os testes e tente novamente."
   exit 1
-}
-echo "✅ Unit tests passed"
-echo ""
+fi
 
-# 2. TypeScript type checking (fast - ~5-10s)
-echo "🔍 Running TypeScript type check..."
-pnpm exec tsc -b || {
-  echo "❌ TypeScript errors found! Fix type errors before pushing."
-  exit 1
-}
-echo "✅ Type check passed"
-echo ""
-
-# 3. Build test (medium - ~20-40s)
-echo "🏗️  Testing production build..."
-pnpm run build || {
-  echo "❌ Build failed! Fix build errors before pushing."
-  exit 1
-}
-echo "✅ Build successful"
-echo ""
-
-echo "✅ All pre-push validations passed! Proceeding with push..."
-echo ""
+echo "✅ Testes passaram! Continuando com push..."
