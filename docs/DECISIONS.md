@@ -4,6 +4,50 @@ Registro de decisões de tooling, configuração e arquitetura com contexto, alt
 
 ---
 
+## 2026-11-30 — Remoção do Sentry
+
+**Contexto**: o padrão de engenharia da autora reserva o Sentry para projetos Tier 2/3, com
+backend ou usuários reais. A cota do plano gratuito é dividida pela conta inteira, e cada evento
+gasto aqui sai da cota de um projeto que precisa dela. Esta landing page institucional é Tier 1 e
+tinha a integração completa:
+
+- SDK no `main.tsx` e no `ErrorBoundary`;
+- envio de Web Vitals;
+- release e upload de source maps no build (`@sentry/vite-plugin`);
+- 2 guias em `docs/`.
+
+O `@sentry/vite-plugin` 4 também respondia por 5 dos 17 pacotes apontados pelo `npm audit`, e a
+correção exigia subir para a versão 11.
+
+**Decisão**: remover o Sentry, decidido pela autora na padronização com o `react-vite-template`.
+
+- **Pacotes:** saem `@sentry/react` e `@sentry/vite-plugin`, junto com o `src/utils/sentry.tsx`,
+  o `src/plugins/sentry-build.ts`, os testes deles e o chunk `vendor-sentry`.
+- **`ErrorBoundary`:** mantém a tela de erro, o log em desenvolvimento e o `onError`.
+- **`webVitals.ts`:** continua enviando para o Google Analytics e para o endpoint configurado.
+- **Service worker:** a falha de registro deixa de ser reportada. O site funciona sem ele, só
+  sem cache offline.
+- **Build:** sai o `dns-prefetch` para o servidor do Sentry no `index.html`, e o
+  `sourcemap: false` vale sempre. Antes, os `.map` só eram gerados para o upload.
+- **Variáveis e documentação:** saem as variáveis `VITE_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`,
+  `SENTRY_ORG`, `SENTRY_PROJECT` e `VITE_APP_VERSION`. Saem também os guias
+  `docs/WEB-VITALS-SENTRY-GUIA-RAPIDO.md` e `docs/CICD-SENTRY-CONFIGURACAO.md`; o segundo
+  misturava Sentry com opções de deploy que o projeto não usa, e o README já cobre o deploy.
+
+As entradas de 2026-11-05 sobre o Sentry ficam como histórico.
+
+**Alternativas rejeitadas**:
+
+- Manter o Sentry como exceção ao Tier 1: a landing não tem backend nem fluxo de usuário a
+  depurar, e o que ele media sobre desempenho o Lighthouse CI já cobre a cada PR.
+- Manter só o SDK de erros, sem o plugin de build: continuaria gastando a cota compartilhada sem
+  ganho proporcional.
+
+**Pendente fora do código**: apagar no painel da Vercel as variáveis do Sentry, se ainda
+existirem, e desativar o projeto no Sentry.
+
+---
+
 ## 2026-11-06 — Limite de cobertura de 80% passa a ser cobrado
 
 **Contexto**: o `vitest.config.ts` declarava o limite em `thresholds: { global: { ... } }`, formato

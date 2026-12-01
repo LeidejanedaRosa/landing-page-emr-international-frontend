@@ -45,7 +45,6 @@ Instruções para o agente Claude Code ao trabalhar neste repositório.
 - [React 19](https://react.dev/) — UI
 - [TypeScript 5](https://www.typescriptlang.org/) — tipagem
 - [Tailwind CSS 3](https://tailwindcss.com/) — estilo (utility-first, sem CSS customizado)
-- [Sentry](https://docs.sentry.io/platforms/javascript/guides/react/) — monitoramento de erros e performance
 - [web-vitals](https://web.dev/articles/vitals) — Core Web Vitals
 - [react-focus-lock](https://github.com/theKashey/react-focus-lock) — focus trap para acessibilidade
 - [Vitest](https://vitest.dev/) + [Testing Library](https://testing-library.com/) — testes unitários
@@ -69,7 +68,7 @@ src/
 ├── plugins/          # Plugins Vite customizados (security-headers)
 ├── styles/           # theme.ts (tokens de design)
 ├── types/            # Tipos globais TypeScript
-└── utils/            # accessibility/helpers.ts, webVitals.ts, sentry.tsx, whatsapp.ts
+└── utils/            # accessibility/helpers.ts, webVitals.ts, whatsapp.ts
 ```
 
 **Aliases de path**: `@` → `src/`, `@components`, `@hooks`, `@utils`, `@data`, `@styles`, `@types`, `@assets`.
@@ -78,7 +77,7 @@ src/
 
 **Routing**: sem React Router — navegação é por scroll e âncoras (`#section-id`). Não introduzir biblioteca de roteamento.
 
-**Variáveis de ambiente**: arquivos `.env.local` e `.env.production` com prefixo `VITE_` para variáveis injetadas em build-time. Principais: `VITE_SENTRY_DSN` (Sentry) e `VITE_SITE_URL` (origem do site nas meta tags — ver abaixo).
+**Variáveis de ambiente**: arquivos `.env.local` e `.env.production` com prefixo `VITE_` para variáveis injetadas em build-time. Principal: `VITE_SITE_URL` (origem do site nas meta tags — ver abaixo).
 
 **Origem do site nas meta tags**: `index.html` usa o token `%SITE_URL%` em `canonical`, `og:url`, `og:image` e `twitter:image`. O plugin `src/plugins/html-site-url.ts` substitui pelo valor de `VITE_SITE_URL` no build (padrão: `https://emr.international`). Não hardcodar domínio nas meta tags. A imagem social (`public/social-image.jpg`, 1200×630) é gerada por `npm run og:image` (`scripts/generate-og-image.mjs`).
 

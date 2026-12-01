@@ -1,6 +1,5 @@
 import React from 'react'
 
-import * as Sentry from '@sentry/react'
 import { type Metric } from 'web-vitals'
 
 export interface WebVitalsConfig {
@@ -87,44 +86,6 @@ const sendToGoogleAnalytics = (metric: Metric) => {
   })
 }
 
-const sendToSentry = (metric: Metric, rating: string) => {
-  if (import.meta.env.DEV) {
-    return
-  }
-
-  try {
-    const measurement = {
-      name: metric.name,
-      value: metric.value,
-      unit: metric.name === 'CLS' ? 'ratio' : 'millisecond',
-    }
-
-    Sentry.setMeasurement(metric.name, metric.value, measurement.unit)
-
-    if (rating === 'poor') {
-      Sentry.captureMessage(`Poor Web Vital: ${metric.name}`, {
-        level: 'warning',
-        tags: {
-          metric_name: metric.name,
-          metric_rating: rating,
-        },
-        contexts: {
-          web_vitals: {
-            name: metric.name,
-            value: metric.value,
-            rating,
-            delta: metric.delta,
-            id: metric.id,
-            navigationType: metric.navigationType,
-          },
-        },
-      })
-    }
-  } catch {
-    return
-  }
-}
-
 const sendToAnalytics = async (metric: Metric, config: WebVitalsConfig) => {
   const rating = classifyMetric(metric.name, metric.value)
 
@@ -147,7 +108,6 @@ const sendToAnalytics = async (metric: Metric, config: WebVitalsConfig) => {
   }
 
   sendToGoogleAnalytics(metric)
-  sendToSentry(metric, rating)
 }
 
 let currentConfig: WebVitalsConfig | null = null
