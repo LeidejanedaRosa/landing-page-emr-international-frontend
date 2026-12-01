@@ -4,6 +4,57 @@ Registro de decisões de tooling, configuração e arquitetura com contexto, alt
 
 ---
 
+## 2026-12-01 — pnpm, Node 24 e fim do `legacy-peer-deps`
+
+**Contexto**: o projeto usava npm com `legacy-peer-deps=true` no `.npmrc`, criado em 2025-12
+"para compatibilidade com React 19", quando bibliotecas ainda não declaravam o React 19 como
+peer. O Node 20 aparecia fixo em 4 lugares (`ci-cd.yml`, `lighthouse.yml`,
+`seo-accessibility-tests.yml` e o action `setup-node-env`) e saiu de suporte em 2026-04. O
+padrão do `react-vite-template` é pnpm, com a versão no `packageManager`, e Node vindo do
+`.nvmrc`.
+
+**Decisão**:
+
+1. **pnpm 9.15.0**, a mesma versão do template. O `pnpm import` gerou o `pnpm-lock.yaml` a
+   partir do `package-lock.json`, mantendo as versões resolvidas. Saem o `package-lock.json` e
+   o `.npmrc`.
+2. **Sem `legacy-peer-deps`.** O npm 10 quebrava no próprio resolvedor
+   (`Cannot read properties of null (reading 'edgesOut')`) sem a flag, então o diagnóstico foi
+   feito pelo pnpm, que lista os conflitos de peer como aviso:
+   - React 19: nenhum conflito, o motivo original já não existe;
+   - único conflito: `vitest` 4.1.12 com `@vitest/ui` e `@vitest/coverage-v8` 4.1.11. Esses
+     pacotes exigem a mesma versão exata, e a flag escondia o desalinhamento. Os três foram
+     para `^4.1.12`.
+3. **Node 24** no `.nvmrc`, lido pelo action `setup-node-env`. Os dois workflows que tinham
+   setup próprio passam a usar o action. `engines.node` em `>=24` também define a versão na
+   Vercel.
+4. **Override** do `minimatch` vai de `overrides` para `pnpm.overrides`: o pnpm ignora o campo
+   do npm.
+5. **Audit**: `pnpm audit --prod --audit-level high` e `pnpm audit --audit-level high`. O filtro
+   em `jq` de `ACCEPTED_ADVISORIES` lia o formato do `npm audit --json`, e a lista estava vazia
+   desde a entrada anterior. Se uma advisory sem correção precisar ser aceita, o caminho é
+   `pnpm.auditConfig.ignoreGhsas` no `package.json`, com o motivo registrado aqui. Testado no
+   pnpm 9.15: a advisory ignorada sai da contagem.
+6. **Lighthouse no job "Performance Tests"**: `pnpm exec lhci autorun`, a versão do lockfile, em
+   vez de `npm install -g @lhci/cli`, que instalava a mais recente a cada execução.
+
+**Dependências fantasmas**: o `node_modules` do npm é achatado, e um pacote instalado só como
+dependência de outro fica visível para o projeto. O do pnpm é estrito. Apareceram dois casos:
+
+- `@types/node`, usado em `tsconfig.node.json` e `tsconfig.test.json` sem estar declarado:
+  entra em `devDependencies` como `^24`, a versão do Node;
+- `src/test/test-utils.tsx`: o tipo inferido do `customRender` apontava para dentro de
+  `.pnpm/` (TS2742). O retorno passa a ser declarado como `RenderResult`.
+
+Uma varredura dos imports de todos os arquivos `.ts`, `.tsx`, `.js` e `.mjs` contra o
+`package.json` não achou mais nenhum pacote sem declaração.
+
+**Validação**: `pnpm install --frozen-lockfile` sem aviso de peer; `format:check`, lint,
+`tsc -b`, 1721 testes e build ok; `pnpm audit` com o mesmo resultado do npm (3 moderate do
+`glob`, 0 em produção).
+
+---
+
 ## 2026-12-01 — `@lhci/cli` 0.16 e fim das exceções do audit
 
 **Contexto**: o `npm audit` apontava 16 pacotes (1 critical, 6 high). 11 deles vinham de uma
