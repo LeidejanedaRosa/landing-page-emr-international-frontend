@@ -4,6 +4,69 @@ Registro de decisões de tooling, configuração e arquitetura com contexto, alt
 
 ---
 
+## 2026-12-01 — CI no formato do template: 4 jobs e ruleset
+
+**Contexto**: o CI tinha 3 workflows e 7 checks exigidos pela proteção clássica da `main`. Havia
+repetição e trabalho que não validava nada:
+
+- o Lighthouse rodava 3 vezes por PR: `lighthouse.yml` no `push` e no `pull_request`, mais o job
+  "Performance Tests";
+- `seo-accessibility-tests.yml` rodava `tests/seo` contra o preview, mas o `testDir: './tests'`
+  do Playwright já incluía `tests/seo` no job "E2E Tests";
+- o "E2E Tests" baixava o `dist/` do job de build e não usava: sem `PLAYWRIGHT_BASE_URL`, o
+  Playwright subia o `vite dev`, e os testes não viam o build que vai ao ar;
+- o Playwright não tinha o projeto Firefox, embora o README dissesse que tinha;
+- o `tsc --noEmit` do "Static Analysis" rodava no `tsconfig.json` raiz, que tem `files: []` e só
+  referências: não checava nenhum arquivo. O `tsc -b` do pre-push e do build é que checava.
+
+**Decisão**: um workflow `ci.yml` com os 4 jobs e os mesmos `name:` do `react-vite-template`, para
+o `setup-github.mjs` rodar com a mesma lista de `--check` em todos os repositórios. O que é do
+projeto muda o conteúdo do job, nunca o nome:
+
+| Job                                         | Conteúdo próprio da landing                                                                                 |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Lint, tipos, testes e build                 | `pnpm run pre-deploy` (CNPJ/CREA de placeholder, imagem social, headers) antes do build                     |
+| Dependências e segredos                     | —                                                                                                           |
+| E2E (chromium, firefox, webkit)             | build com `VITE_SITE_URL=http://localhost:3000`, para os testes de SEO verem canonical e OG na mesma origem |
+| Lighthouse (perf, a11y, boas práticas, SEO) | limites do projeto (perf 0.8, a11y 0.95, boas práticas 0.85, SEO 0.9) e `aggregationMethod: median`         |
+
+- **Playwright**: no CI, serve o build com `vite preview --strictPort`, como o template. A porta
+  continua 3000 (a do projeto), e os projects mobile continuam. Entra o Firefox. Com
+  `PLAYWRIGHT_BASE_URL` (o `test:e2e:prod`), nenhum servidor local sobe.
+- **O que o Firefox revelou**: o `beforeEach` de `tests/seo/semantic-html.spec.ts` esperava por
+  `locator('header')`. A seção "Por que isso importa", carregada sob demanda, tem o próprio
+  `<header>`. No Chromium ela ainda não tinha montado quando o teste olhava; no Firefox já tinha,
+  e o modo estrito do Playwright quebrava com 2 elementos. O teste passava por causa de uma
+  corrida, não porque estivesse certo. Agora ele espera por `getByRole('banner')`, o papel que só
+  o cabeçalho do site tem. Suíte completa em modo CI: 554 passando; as 3 falhas eram esse caso (2)
+  e uma por carga da máquina local com 2 workers, que passou 3 de 3 isolada.
+- **Lighthouse**: `staticDistDir` em vez de `startServerCommand`. O lhci serve o `dist/`
+  sozinho, e acabam dois problemas achados em 2026-12-01:
+  - o `startServerReadyPattern: "ready"`, que não casava com a saída do `vite preview`;
+  - a asserção `categories:pwa`, que não roda desde o Lighthouse 12.
+- **Scripts** que o CI do template chama: `type-check` (`tsc -b`) e `lighthouse`. O
+  `test:coverage` passa a ser `vitest run --coverage`, sem modo watch.
+- **SonarCloud**: `sonar-project.properties` com os testes em `__tests__` (fixtures e mocks
+  incluídos), e `lcov` no reporter de cobertura do Vitest, que é o arquivo que o Sonar lê. O passo
+  é pulado enquanto o segredo `SONAR_TOKEN` não existir.
+- Entram também, do template, `.github/pull_request_template.md`, `.coderabbit.yaml` e as
+  extensões recomendadas do VS Code (CodeRabbit e SonarLint).
+
+**Saíram**:
+
+- os comentários automáticos no PR (Lighthouse e SEO), que exigiam `pull-requests: write`. Os
+  relatórios ficam nos artefatos do job;
+- o resumo de tamanho do bundle no job de build;
+- o upload do relatório de cobertura;
+- o segredo `LHCI_GITHUB_APP_TOKEN`, que não é mais usado;
+- o action `setup-node-env`, que não tem mais quem o use.
+
+**Proteção**: a proteção clássica (7 checks) dá lugar ao ruleset do `setup-github.mjs`, com os 4
+jobs e a Vercel. O ruleset foi criado com o PR aberto e verde, e a proteção clássica foi removida
+logo depois. Fazer o contrário travaria o merge, esperando checks que o CI novo não produz mais.
+
+---
+
 ## 2026-12-01 — pnpm, Node 24 e fim do `legacy-peer-deps`
 
 **Contexto**: o projeto usava npm com `legacy-peer-deps=true` no `.npmrc`, criado em 2025-12
