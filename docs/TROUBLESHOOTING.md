@@ -17,8 +17,9 @@ na lista de execuções.
 CI antigo). O CI novo não produz esses nomes, então eles nunca são reportados.
 
 **Solução**: com o PR verde, aplicar o ruleset com os nomes novos e só depois apagar a proteção
-clássica. O script `scripts/setup-github.mjs` fica no repositório `react-vite-template`, não
-neste; roda a partir de um clone dele:
+clássica. O script `scripts/setup-github.mjs` fica no repositório
+[`react-vite-template`](https://github.com/LeidejanedaRosa/react-vite-template), não neste; roda a
+partir de um clone dele:
 
 ```bash
 # Backup da proteção clássica, para poder voltar atrás
