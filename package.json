@@ -3,10 +3,15 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=24",
+    "pnpm": ">=9.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:analyze": "ANALYZE=true npm run build",
+    "build:analyze": "ANALYZE=true pnpm run build",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -31,8 +36,8 @@
     "test:seo:semantic": "playwright test tests/seo/semantic-html.spec.ts",
     "test:seo:a11y": "playwright test tests/seo/accessibility.spec.ts",
     "test:seo:performance": "playwright test tests/seo/performance-keywords.spec.ts",
-    "test:all": "npm run test:run && npm run test:e2e",
-    "test:all:prod": "npm run test:run && npm run test:e2e:prod",
+    "test:all": "pnpm run test:run && pnpm run test:e2e",
+    "test:all:prod": "pnpm run test:run && pnpm run test:e2e:prod",
     "pre-deploy": "bash scripts/pre-deploy-validation.sh"
   },
   "dependencies": {
@@ -56,14 +61,15 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
     "@trivago/prettier-plugin-sort-imports": "^6.0.0",
+    "@types/node": "^24",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@typescript-eslint/eslint-plugin": "^8.46.3",
     "@typescript-eslint/parser": "^8.46.3",
     "@vite-pwa/assets-generator": "^1.0.2",
     "@vitejs/plugin-react": "^5.1.0",
-    "@vitest/coverage-v8": "^4.0.12",
-    "@vitest/ui": "^4.0.12",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/ui": "^4.1.12",
     "autoprefixer": "^10.4.21",
     "axe-core": "^4.11.0",
     "dotenv-cli": "^11.0.0",
@@ -95,11 +101,13 @@
     "typescript": "^5.2.2",
     "vite": "^7.2.0",
     "vite-plugin-pwa": "^1.1.0",
-    "vitest": "^4.0.12",
+    "vitest": "^4.1.12",
     "wait-on": "^8.0.1"
   },
-  "overrides": {
-    "minimatch@>=10.0.0": ">=10.2.3"
+  "pnpm": {
+    "overrides": {
+      "minimatch@>=10.0.0": ">=10.2.3"
+    }
   },
   "lint-staged": {
     "*.{ts,tsx}": [

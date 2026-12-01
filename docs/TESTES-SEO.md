@@ -5,23 +5,23 @@
 ### Todos os testes de SEO e Acessibilidade
 
 ```bash
-npm run test:seo
+pnpm run test:seo
 ```
 
 ### Testes individuais
 
 ```bash
 # Metadados SEO (títulos, descrições, Open Graph, etc)
-npm run test:seo:metadata
+pnpm run test:seo:metadata
 
 # HTML Semântico (estrutura, landmarks, hierarquia de headings)
-npm run test:seo:semantic
+pnpm run test:seo:semantic
 
 # Acessibilidade WCAG 2.1 AA (contraste, teclado, ARIA, etc)
-npm run test:seo:a11y
+pnpm run test:seo:a11y
 
 # Performance e Palavras-chave (Core Web Vitals, keywords, structured data)
-npm run test:seo:performance
+pnpm run test:seo:performance
 ```
 
 ### Validação completa (executar todos em sequência)
@@ -33,7 +33,7 @@ bash scripts/validate-seo.sh
 ### Ver relatório de testes
 
 ```bash
-npx playwright show-report
+pnpm exec playwright show-report
 ```
 
 ---
@@ -92,8 +92,8 @@ Todos os testes são baseados em:
 | `git commit`                         | ESLint + Prettier (via Husky `pre-commit` + lint-staged)          |
 | `git push`                           | Testes unitários + TypeScript + build (via Husky `pre-push`)      |
 | Pull Request / push `main` ou `beta` | Pipeline completo de CI com testes E2E e SEO (via GitHub Actions) |
-| Antes do deploy                      | `npm run pre-deploy` (validação de dados da empresa)              |
-| Manualmente                          | `npm run test:seo` a qualquer momento                             |
+| Antes do deploy                      | `pnpm run pre-deploy` (validação de dados da empresa)             |
+| Manualmente                          | `pnpm run test:seo` a qualquer momento                            |
 
 > Os testes E2E/SEO com Playwright **não rodam no commit** — eles são lentos demais para isso. Rodam no push (CI) e manualmente.
 

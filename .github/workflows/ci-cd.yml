@@ -7,7 +7,6 @@ on:
     branches: [main]
 
 env:
-  NODE_VERSION: '20'
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
@@ -32,17 +31,15 @@ jobs:
 
       - name: Setup Node Environment
         uses: ./.github/actions/setup-node-env
-        with:
-          node-version: ${{ env.NODE_VERSION }}
 
       - name: Run TypeScript check
-        run: npx tsc --noEmit
+        run: pnpm exec tsc --noEmit
 
       - name: Run ESLint
-        run: npm run lint
+        run: pnpm run lint
 
       - name: Run Prettier check
-        run: npm run format:check
+        run: pnpm run format:check
 
   unit-tests:
     name: Unit Tests & Coverage
@@ -56,14 +53,12 @@ jobs:
 
       - name: Setup Node Environment
         uses: ./.github/actions/setup-node-env
-        with:
-          node-version: ${{ env.NODE_VERSION }}
 
       - name: Run unit tests
-        run: npm run test:run
+        run: pnpm run test:run
 
       - name: Run test coverage
-        run: npm run test:coverage
+        run: pnpm run test:coverage
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v4
@@ -87,52 +82,26 @@ jobs:
 
       - name: Setup Node Environment
         uses: ./.github/actions/setup-node-env
-        with:
-          node-version: ${{ env.NODE_VERSION }}
 
       - name: Run pre-deploy validation
-        run: npm run pre-deploy
+        run: pnpm run pre-deploy
 
       - name: Build application
-        run: npm run build
+        run: pnpm run build
         env:
           NODE_ENV: production
 
       - name: Run security audit (production dependencies only)
         # Only the production dependency tree ships in the bundle — kept as
         # its own gate so a real regression here is never masked by the
-        # dev-dependency baseline check below.
-        run: npm audit --omit=dev --audit-level high
+        # dev-dependency check below.
+        run: pnpm audit --prod --audit-level high
 
       - name: Run security audit (all dependencies)
-        # Dev-only findings with no published fix are accepted one advisory at
-        # a time (rationale for each in docs/DECISIONS.md). Any high/critical
-        # advisory outside this list fails the build. npm's own totals count
-        # every package on the dependency path, not advisories, so a single
-        # advisory in a widely shared package inflates them — hence the IDs.
-        env:
-          ACCEPTED_ADVISORIES: ''
-        run: |
-          npm audit --json > audit.json || true
-          FOUND=$(jq -r '[.vulnerabilities[].via[] | objects | select(.severity == "high" or .severity == "critical") | .url | split("/") | last] | unique | .[]' audit.json)
-          UNEXPECTED=""
-          for id in $FOUND; do
-            case " $ACCEPTED_ADVISORIES " in
-              *" $id "*) ;;
-              *) UNEXPECTED="$UNEXPECTED $id" ;;
-            esac
-          done
-          for id in $ACCEPTED_ADVISORIES; do
-            case " $(echo $FOUND) " in
-              *" $id "*) ;;
-              *) echo "::warning::$id is accepted but no longer reported — remove it from ACCEPTED_ADVISORIES" ;;
-            esac
-          done
-          echo "High/critical advisories found: $(echo $FOUND)"
-          if [ -n "$UNEXPECTED" ]; then
-            echo "::error::Unaccepted high/critical advisories:$UNEXPECTED — fix them or document the acceptance in docs/DECISIONS.md"
-            exit 1
-          fi
+        # High/critical anywhere fails the build. An advisory with no published
+        # fix is accepted through pnpm.auditConfig.ignoreGhsas in package.json,
+        # with the rationale in docs/DECISIONS.md.
+        run: pnpm audit --audit-level high
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -166,25 +135,23 @@ jobs:
 
       - name: Setup Node Environment
         uses: ./.github/actions/setup-node-env
-        with:
-          node-version: ${{ env.NODE_VERSION }}
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
+          key: ${{ runner.os }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-playwright-
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps
+        run: pnpm exec playwright install --with-deps
 
       - name: Install Playwright system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps
+        run: pnpm exec playwright install-deps
 
       - name: Download build artifacts
         uses: actions/download-artifact@v4
@@ -193,7 +160,7 @@ jobs:
           path: dist/
 
       - name: Run Playwright tests
-        run: npx playwright test
+        run: pnpm exec playwright test
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
@@ -221,8 +188,6 @@ jobs:
 
       - name: Setup Node Environment
         uses: ./.github/actions/setup-node-env
-        with:
-          node-version: ${{ env.NODE_VERSION }}
 
       - name: Download build artifacts
         uses: actions/download-artifact@v4
@@ -231,9 +196,8 @@ jobs:
           path: dist/
 
       - name: Run Lighthouse CI (STRICT - Fails on regression)
-        run: |
-          npm install -g @lhci/cli
-          lhci autorun
+        # The lockfile version, not a global install of whatever is latest.
+        run: pnpm exec lhci autorun
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
 

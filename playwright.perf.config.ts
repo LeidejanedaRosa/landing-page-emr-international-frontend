@@ -26,7 +26,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'npm run build && npm run preview',
+    command: 'pnpm run build && pnpm run preview',
     url: 'http://localhost:3000',
     reuseExistingServer: false,
     timeout: 180 * 1000,
