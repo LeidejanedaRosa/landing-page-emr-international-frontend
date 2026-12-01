@@ -161,35 +161,35 @@ Baseado em: [Google Core Web Vitals](https://web.dev/articles/vitals) e [Lightho
 ### Todos os testes SEO/Acessibilidade:
 
 ```bash
-npm run test:e2e -- tests/seo
+pnpm run test:e2e -- tests/seo
 ```
 
 ### Testes específicos:
 
 ```bash
 # Metadados SEO
-npm run test:e2e -- tests/seo/metadata.spec.ts
+pnpm run test:e2e -- tests/seo/metadata.spec.ts
 
 # HTML Semântico
-npm run test:e2e -- tests/seo/semantic-html.spec.ts
+pnpm run test:e2e -- tests/seo/semantic-html.spec.ts
 
 # Acessibilidade WCAG 2.1
-npm run test:e2e -- tests/seo/accessibility.spec.ts
+pnpm run test:e2e -- tests/seo/accessibility.spec.ts
 
 # Performance e Keywords
-npm run test:e2e -- tests/seo/performance-keywords.spec.ts
+pnpm run test:e2e -- tests/seo/performance-keywords.spec.ts
 ```
 
 ### Modo UI (visualizar testes):
 
 ```bash
-npm run test:e2e:ui -- tests/seo
+pnpm run test:e2e:ui -- tests/seo
 ```
 
 ### Modo headed (ver navegador):
 
 ```bash
-npm run test:e2e:headed -- tests/seo
+pnpm run test:e2e:headed -- tests/seo
 ```
 
 ---
@@ -200,8 +200,8 @@ Os testes geram relatórios detalhados em `playwright-report/`:
 
 ```bash
 # Executar testes e ver relatório
-npm run test:e2e -- tests/seo
-npx playwright show-report
+pnpm run test:e2e -- tests/seo
+pnpm exec playwright show-report
 ```
 
 ---
@@ -213,7 +213,7 @@ npx playwright show-report
 | `git commit`                         | ESLint + Prettier apenas (via Husky `pre-commit` + lint-staged)   |
 | `git push`                           | Testes unitários + TypeScript + build (via Husky `pre-push`)      |
 | Pull Request / push `main` ou `beta` | Pipeline completo incluindo estes testes E2E (via GitHub Actions) |
-| Manualmente                          | `npm run test:seo`                                                |
+| Manualmente                          | `pnpm run test:seo`                                               |
 
 > Testes Playwright **não rodam no `git commit`** — são executados no push/CI para não impactar o fluxo de desenvolvimento.
 

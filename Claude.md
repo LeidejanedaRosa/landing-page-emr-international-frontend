@@ -79,7 +79,7 @@ src/
 
 **Variáveis de ambiente**: arquivos `.env.local` e `.env.production` com prefixo `VITE_` para variáveis injetadas em build-time. Principal: `VITE_SITE_URL` (origem do site nas meta tags — ver abaixo).
 
-**Origem do site nas meta tags**: `index.html` usa o token `%SITE_URL%` em `canonical`, `og:url`, `og:image` e `twitter:image`. O plugin `src/plugins/html-site-url.ts` substitui pelo valor de `VITE_SITE_URL` no build (padrão: `https://emr.international`). Não hardcodar domínio nas meta tags. A imagem social (`public/social-image.jpg`, 1200×630) é gerada por `npm run og:image` (`scripts/generate-og-image.mjs`).
+**Origem do site nas meta tags**: `index.html` usa o token `%SITE_URL%` em `canonical`, `og:url`, `og:image` e `twitter:image`. O plugin `src/plugins/html-site-url.ts` substitui pelo valor de `VITE_SITE_URL` no build (padrão: `https://emr.international`). Não hardcodar domínio nas meta tags. A imagem social (`public/social-image.jpg`, 1200×630) é gerada por `pnpm run og:image` (`scripts/generate-og-image.mjs`).
 
 ---
 
@@ -148,15 +148,15 @@ Fonte: `Arial` (`font-sans`) — apenas. Breakpoints extras: `landscape-mobile`,
 ## Workflow de Desenvolvimento
 
 ```bash
-npm run dev          # Servidor local :3000
-npm run build        # Build de produção
-npm run lint         # ESLint (zero warnings tolerados)
-npm run format       # Prettier
-npm run test:run     # Testes unitários (uma vez)
-npm run test:watch   # Testes unitários (modo watch)
-npm run test:e2e     # Testes E2E Playwright
-npm run test:seo     # Testes SEO + acessibilidade
-npm run pre-deploy   # Validações obrigatórias antes do deploy
+pnpm run dev          # Servidor local :3000
+pnpm run build        # Build de produção
+pnpm run lint         # ESLint (zero warnings tolerados)
+pnpm run format       # Prettier
+pnpm run test:run     # Testes unitários (uma vez)
+pnpm run test:watch   # Testes unitários (modo watch)
+pnpm run test:e2e     # Testes E2E Playwright
+pnpm run test:seo     # Testes SEO + acessibilidade
+pnpm run pre-deploy   # Validações obrigatórias antes do deploy
 ```
 
 **Git hooks (Husky)**:

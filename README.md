@@ -71,12 +71,12 @@ Adicionalmente, há dois elementos globais:
 
 ### Ferramentas de Build e Dev
 
-| Ferramenta                                                                      | Finalidade                                                                               |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **[vite-plugin-pwa](https://vite-pwa-org.netlify.app/)**                        | Gera Service Worker com Workbox e manifesto PWA automaticamente                          |
-| **[rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer)** | Análise visual do bundle (`npm run build:analyze`) para identificar dependências pesadas |
-| **[sharp](https://sharp.pixelplumbing.com/)**                                   | Conversão de imagens para AVIF/WebP via scripts                                          |
-| **[Storybook](https://storybook.js.org/)**                                      | Ambiente isolado para desenvolvimento e documentação de componentes                      |
+| Ferramenta                                                                      | Finalidade                                                                                |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **[vite-plugin-pwa](https://vite-pwa-org.netlify.app/)**                        | Gera Service Worker com Workbox e manifesto PWA automaticamente                           |
+| **[rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer)** | Análise visual do bundle (`pnpm run build:analyze`) para identificar dependências pesadas |
+| **[sharp](https://sharp.pixelplumbing.com/)**                                   | Conversão de imagens para AVIF/WebP via scripts                                           |
+| **[Storybook](https://storybook.js.org/)**                                      | Ambiente isolado para desenvolvimento e documentação de componentes                       |
 
 ---
 
@@ -86,7 +86,7 @@ O projeto tem **duas camadas de teste** independentes e complementares:
 
 ### Camada 1 — Testes Unitários e de Integração (Vitest)
 
-Executados com `npm run test`. Rodam em ambiente jsdom (DOM simulado), sem browser real.
+Executados com `pnpm run test`. Rodam em ambiente jsdom (DOM simulado), sem browser real.
 
 | Biblioteca                                                                                  | O que faz                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,14 +95,14 @@ Executados com `npm run test`. Rodam em ambiente jsdom (DOM simulado), sem brows
 | **[@testing-library/jest-dom](https://github.com/testing-library/jest-dom)**                | Matchers customizados para o DOM: `toBeInTheDocument()`, `toHaveAttribute()`, `toBeVisible()`, etc. Torna os `expect` mais legíveis e os erros mais descritivos                                                                        |
 | **[@testing-library/user-event](https://testing-library.com/docs/user-event/intro/)**       | Simula interações reais do usuário (clique, digitação, Tab, etc.) de forma mais fiel que o `fireEvent` nativo. Essencial para testar fluxos de acessibilidade por teclado                                                              |
 | **[jsdom](https://github.com/jsdom/jsdom)**                                                 | Implementação do DOM em Node.js. Ambiente de execução dos testes unitários                                                                                                                                                             |
-| **[@vitest/ui](https://vitest.dev/guide/ui)**                                               | Interface visual no browser para explorar e rodar testes interativamente (`npm run test:ui`)                                                                                                                                           |
+| **[@vitest/ui](https://vitest.dev/guide/ui)**                                               | Interface visual no browser para explorar e rodar testes interativamente (`pnpm run test:ui`)                                                                                                                                          |
 | **[@vitest/coverage-v8](https://vitest.dev/guide/coverage)**                                | Relatório de cobertura de código. Threshold mínimo configurado: **80% em branches, funções, linhas e statements**                                                                                                                      |
 
 **Configuração de setup** (`src/test/setup.ts`): Mock de `matchMedia`, `IntersectionObserver` e `ResizeObserver` que não existem no jsdom.
 
 ### Camada 2 — Testes End-to-End (Playwright)
 
-Executados com `npm run test:e2e`. Rodam em browsers reais (Chromium, WebKit, Firefox).
+Executados com `pnpm run test:e2e`. Rodam em browsers reais (Chromium, WebKit, Firefox).
 
 | Biblioteca                                                                                             | O que faz                                                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,7 +110,7 @@ Executados com `npm run test:e2e`. Rodam em browsers reais (Chromium, WebKit, Fi
 | **[@axe-core/playwright](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright)** | Integração do motor de acessibilidade Axe com Playwright. Roda análise automática de violações WCAG durante os testes E2E                                       |
 | **[axe-core](https://github.com/dequelabs/axe-core)**                                                  | Motor de regras de acessibilidade usado tanto nos testes E2E quanto em verificações unitárias. Base da conformidade WCAG 2.1 AA                                 |
 | **[@lhci/cli](https://github.com/GoogleChrome/lighthouse-ci)**                                         | Lighthouse CI — audita performance, acessibilidade, SEO e PWA em ambiente de CI/CD                                                                              |
-| **[dotenv-cli](https://github.com/entropitor/dotenv-cli)**                                             | Injeta variáveis de ambiente de arquivos `.env` específicos nos scripts npm (usado para rodar testes contra produção)                                           |
+| **[dotenv-cli](https://github.com/entropitor/dotenv-cli)**                                             | Injeta variáveis de ambiente de arquivos `.env` específicos nos scripts do `package.json` (usado para rodar testes contra produção)                             |
 | **[wait-on](https://github.com/jeffbski/wait-on)**                                                     | Aguarda o servidor de dev estar disponível antes de iniciar os testes E2E                                                                                       |
 
 **Suites de teste E2E disponíveis:**
@@ -229,8 +229,8 @@ landing-page-emr-international-frontend/
 
 ### Pré-requisitos
 
-- Node.js >= 18
-- npm >= 9
+- Node.js 24 (versão no `.nvmrc`; com nvm: `nvm use`)
+- pnpm (`corepack enable`: a versão vem do campo `packageManager` do `package.json`)
 
 ### Desenvolvimento local
 
@@ -240,10 +240,10 @@ git clone git@github.com:LeidejanedaRosa/landing-page-emr-internacional-frontend
 cd landing-page-emr-international-frontend
 
 # Instale as dependências
-npm install
+pnpm install
 
 # Inicie o servidor de desenvolvimento
-npm run dev
+pnpm run dev
 ```
 
 Acesse `http://localhost:3000`.
@@ -269,54 +269,54 @@ Copie `.env.example` para `.env.local` e preencha conforme necessário.
 
 ### Desenvolvimento
 
-| Comando                 | Descrição                                               |
-| ----------------------- | ------------------------------------------------------- |
-| `npm run dev`           | Servidor de desenvolvimento com HMR em `localhost:3000` |
-| `npm run build`         | Build de produção com TypeScript + Vite                 |
-| `npm run build:analyze` | Build + abre visualizador de bundle no browser          |
-| `npm run preview`       | Serve a build de produção localmente                    |
-| `npm run og:image`      | Regenera `public/social-image.jpg` (prévia social)      |
+| Comando                  | Descrição                                               |
+| ------------------------ | ------------------------------------------------------- |
+| `pnpm run dev`           | Servidor de desenvolvimento com HMR em `localhost:3000` |
+| `pnpm run build`         | Build de produção com TypeScript + Vite                 |
+| `pnpm run build:analyze` | Build + abre visualizador de bundle no browser          |
+| `pnpm run preview`       | Serve a build de produção localmente                    |
+| `pnpm run og:image`      | Regenera `public/social-image.jpg` (prévia social)      |
 
 ### Qualidade de Código
 
-| Comando                | Descrição                                            |
-| ---------------------- | ---------------------------------------------------- |
-| `npm run lint`         | ESLint — falha em qualquer warning (zero tolerância) |
-| `npm run lint:fix`     | ESLint com correção automática                       |
-| `npm run format`       | Prettier — formata todos os arquivos                 |
-| `npm run format:check` | Prettier — verifica formatação sem alterar arquivos  |
+| Comando                 | Descrição                                            |
+| ----------------------- | ---------------------------------------------------- |
+| `pnpm run lint`         | ESLint — falha em qualquer warning (zero tolerância) |
+| `pnpm run lint:fix`     | ESLint com correção automática                       |
+| `pnpm run format`       | Prettier — formata todos os arquivos                 |
+| `pnpm run format:check` | Prettier — verifica formatação sem alterar arquivos  |
 
 ### Testes Unitários (Vitest)
 
-| Comando                 | Descrição                                        |
-| ----------------------- | ------------------------------------------------ |
-| `npm run test`          | Executa todos os testes unitários em modo watch  |
-| `npm run test:run`      | Executa uma vez e sai (para CI)                  |
-| `npm run test:watch`    | Modo watch explícito                             |
-| `npm run test:coverage` | Executa com relatório de cobertura (mínimo 80%)  |
-| `npm run test:ui`       | Interface visual no browser para explorar testes |
+| Comando                  | Descrição                                        |
+| ------------------------ | ------------------------------------------------ |
+| `pnpm run test`          | Executa todos os testes unitários em modo watch  |
+| `pnpm run test:run`      | Executa uma vez e sai (para CI)                  |
+| `pnpm run test:watch`    | Modo watch explícito                             |
+| `pnpm run test:coverage` | Executa com relatório de cobertura (mínimo 80%)  |
+| `pnpm run test:ui`       | Interface visual no browser para explorar testes |
 
 ### Testes E2E (Playwright)
 
-| Comando                     | Descrição                                             |
-| --------------------------- | ----------------------------------------------------- |
-| `npm run test:e2e`          | Testes E2E contra o servidor local                    |
-| `npm run test:e2e:ui`       | Testes E2E com interface visual do Playwright         |
-| `npm run test:e2e:headed`   | Testes com browser visível (útil para debug)          |
-| `npm run test:e2e:prod`     | Testes contra URL de produção (via `.env.production`) |
-| `npm run test:e2e:perf`     | Suite de testes de performance                        |
-| `npm run test:seo`          | Todos os testes SEO com relatório HTML                |
-| `npm run test:seo:metadata` | Apenas testes de meta tags                            |
-| `npm run test:seo:semantic` | Apenas testes de HTML semântico                       |
-| `npm run test:seo:a11y`     | Apenas testes de acessibilidade                       |
-| `npm run test:all`          | Unitários + E2E (ambiente local)                      |
-| `npm run test:all:prod`     | Unitários + E2E (ambiente produção)                   |
+| Comando                      | Descrição                                             |
+| ---------------------------- | ----------------------------------------------------- |
+| `pnpm run test:e2e`          | Testes E2E contra o servidor local                    |
+| `pnpm run test:e2e:ui`       | Testes E2E com interface visual do Playwright         |
+| `pnpm run test:e2e:headed`   | Testes com browser visível (útil para debug)          |
+| `pnpm run test:e2e:prod`     | Testes contra URL de produção (via `.env.production`) |
+| `pnpm run test:e2e:perf`     | Suite de testes de performance                        |
+| `pnpm run test:seo`          | Todos os testes SEO com relatório HTML                |
+| `pnpm run test:seo:metadata` | Apenas testes de meta tags                            |
+| `pnpm run test:seo:semantic` | Apenas testes de HTML semântico                       |
+| `pnpm run test:seo:a11y`     | Apenas testes de acessibilidade                       |
+| `pnpm run test:all`          | Unitários + E2E (ambiente local)                      |
+| `pnpm run test:all:prod`     | Unitários + E2E (ambiente produção)                   |
 
 ### Deploy
 
-| Comando              | Descrição                                                                            |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `npm run pre-deploy` | **Obrigatório antes do deploy**: valida dados da empresa e configurações de produção |
+| Comando               | Descrição                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `pnpm run pre-deploy` | **Obrigatório antes do deploy**: valida dados da empresa e configurações de produção |
 
 ### Scripts Shell Auxiliares
 
@@ -449,7 +449,7 @@ compartilhar o link no LinkedIn, Facebook e WhatsApp. É gerada por script a par
 dos assets da marca:
 
 ```bash
-npm run og:image   # regenera public/social-image.jpg
+pnpm run og:image   # regenera public/social-image.jpg
 ```
 
 Edite `scripts/generate-og-image.mjs` (título, subtítulo, recorte) e rode o script
@@ -475,7 +475,7 @@ Componentes em `src/components/seo/schemas/` injetam schema.org via `<script typ
 
 ```bash
 # Testes de SEO completos
-npm run test:seo
+pnpm run test:seo
 
 # Validação de meta tags via script shell
 ./scripts/validate-seo.sh
@@ -549,9 +549,9 @@ Formatação automática com `@trivago/prettier-plugin-sort-imports` para ordena
 
 **`git push`** — validações adicionais:
 
-- Testes unitários (`npm run test:run`)
+- Testes unitários (`pnpm run test:run`)
 - Verificação de tipos TypeScript (`tsc -b`)
-- Build de produção (`npm run build`)
+- Build de produção (`pnpm run build`)
 
 ### Padrões de código
 
@@ -569,10 +569,10 @@ Formatação automática com `@trivago/prettier-plugin-sort-imports` para ordena
 
 ```bash
 # Validação pré-deploy
-npm run pre-deploy
+pnpm run pre-deploy
 
 # Build
-npm run build
+pnpm run build
 
 # Artefatos gerados em dist/
 # ├── assets/     CSS e JS otimizados com hash de cache
@@ -585,17 +585,17 @@ npm run build
 ### Checklist pré-deploy
 
 ```bash
-npm run pre-deploy       # Validações automáticas
-npm run lint             # Zero warnings
-npm run format:check     # Formatação consistente
-npm run test:run         # Todos os testes unitários passando
-npm run test:e2e         # Todos os testes E2E passando
+pnpm run pre-deploy       # Validações automáticas
+pnpm run lint             # Zero warnings
+pnpm run format:check     # Formatação consistente
+pnpm run test:run         # Todos os testes unitários passando
+pnpm run test:e2e         # Todos os testes E2E passando
 ```
 
 ### Análise de bundle
 
 ```bash
-ANALYZE=true npm run build
+ANALYZE=true pnpm run build
 # Abre dist/stats.html com visualização do bundle
 ```
 
