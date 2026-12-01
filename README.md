@@ -109,7 +109,7 @@ Executados com `pnpm run test:e2e`. Rodam em browsers reais (Chromium, WebKit, F
 | **[@playwright/test](https://playwright.dev/)**                                                        | Framework E2E que controla browsers reais. Testa fluxos completos como o usuário real experimenta, incluindo carregamento de assets, animações e Service Worker |
 | **[@axe-core/playwright](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright)** | Integração do motor de acessibilidade Axe com Playwright. Roda análise automática de violações WCAG durante os testes E2E                                       |
 | **[axe-core](https://github.com/dequelabs/axe-core)**                                                  | Motor de regras de acessibilidade usado tanto nos testes E2E quanto em verificações unitárias. Base da conformidade WCAG 2.1 AA                                 |
-| **[@lhci/cli](https://github.com/GoogleChrome/lighthouse-ci)**                                         | Lighthouse CI — audita performance, acessibilidade, SEO e PWA em ambiente de CI/CD                                                                              |
+| **[@lhci/cli](https://github.com/GoogleChrome/lighthouse-ci)**                                         | Lighthouse CI — audita performance, acessibilidade, boas práticas e SEO no CI                                                                                   |
 | **[dotenv-cli](https://github.com/entropitor/dotenv-cli)**                                             | Injeta variáveis de ambiente de arquivos `.env` específicos nos scripts do `package.json` (usado para rodar testes contra produção)                             |
 | **[wait-on](https://github.com/jeffbski/wait-on)**                                                     | Aguarda o servidor de dev estar disponível antes de iniciar os testes E2E                                                                                       |
 
@@ -552,6 +552,20 @@ Formatação automática com `@trivago/prettier-plugin-sort-imports` para ordena
 - Testes unitários (`pnpm run test:run`)
 - Verificação de tipos TypeScript (`tsc -b`)
 - Build de produção (`pnpm run build`)
+
+### CI (GitHub Actions)
+
+O workflow `.github/workflows/ci.yml` roda em todo pull request e em todo push na `main`. Os quatro jobs
+rodam em paralelo, e cada `name:` é um check exigido para o merge:
+
+| Job                                         | O que valida                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| Lint, tipos, testes e build                 | Prettier, ESLint, `tsc -b`, Vitest com cobertura, SonarCloud, pre-deploy, build |
+| Dependências e segredos                     | `pnpm audit` (high/critical) e gitleaks no histórico inteiro                    |
+| E2E (chromium, firefox, webkit)             | Playwright, incluindo `tests/seo`, contra o build de produção (`vite preview`)  |
+| Lighthouse (perf, a11y, boas práticas, SEO) | 3 execuções sobre o `dist/`, avaliadas pela mediana                             |
+
+O SonarCloud só roda quando o segredo `SONAR_TOKEN` existe.
 
 ### Padrões de código
 

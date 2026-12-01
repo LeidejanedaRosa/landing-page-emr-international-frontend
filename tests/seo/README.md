@@ -208,12 +208,12 @@ pnpm exec playwright show-report
 
 ## 🔄 Integração Contínua
 
-| Evento                               | O que roda                                                        |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `git commit`                         | ESLint + Prettier apenas (via Husky `pre-commit` + lint-staged)   |
-| `git push`                           | Testes unitários + TypeScript + build (via Husky `pre-push`)      |
-| Pull Request / push `main` ou `beta` | Pipeline completo incluindo estes testes E2E (via GitHub Actions) |
-| Manualmente                          | `pnpm run test:seo`                                               |
+| Evento                        | O que roda                                                              |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `git commit`                  | ESLint + Prettier apenas (via Husky `pre-commit` + lint-staged)         |
+| `git push`                    | Testes unitários + TypeScript + build (via Husky `pre-push`)            |
+| Pull Request / push na `main` | Job "E2E (chromium, firefox, webkit)" do CI, contra o build de produção |
+| Manualmente                   | `pnpm run test:seo`                                                     |
 
 > Testes Playwright **não rodam no `git commit`** — são executados no push/CI para não impactar o fluxo de desenvolvimento.
 
