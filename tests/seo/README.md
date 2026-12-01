@@ -210,8 +210,8 @@ pnpm exec playwright show-report
 
 | Evento                        | O que roda                                                              |
 | ----------------------------- | ----------------------------------------------------------------------- |
-| `git commit`                  | ESLint + Prettier apenas (via Husky `pre-commit` + lint-staged)         |
-| `git push`                    | Testes unitários + TypeScript + build (via Husky `pre-push`)            |
+| `git commit`                  | gitleaks + ESLint + Prettier + tipos (via Husky `pre-commit`)           |
+| `git push`                    | Testes unitários (via Husky `pre-push`)                                 |
 | Pull Request / push na `main` | Job "E2E (chromium, firefox, webkit)" do CI, contra o build de produção |
 | Manualmente                   | `pnpm run test:seo`                                                     |
 

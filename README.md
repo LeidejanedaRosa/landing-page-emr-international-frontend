@@ -290,7 +290,7 @@ Copie `.env.example` para `.env.local` e preencha conforme necessário.
 
 | Comando                  | Descrição                                        |
 | ------------------------ | ------------------------------------------------ |
-| `pnpm run test`          | Executa todos os testes unitários em modo watch  |
+| `pnpm run test`          | Executa todos os testes unitários uma vez        |
 | `pnpm run test:run`      | Executa uma vez e sai (para CI)                  |
 | `pnpm run test:watch`    | Modo watch explícito                             |
 | `pnpm run test:coverage` | Executa com relatório de cobertura (mínimo 80%)  |
@@ -542,16 +542,16 @@ Formatação automática com `@trivago/prettier-plugin-sort-imports` para ordena
 
 ### Git Hooks (Husky + lint-staged)
 
-**`git commit`** — lint-staged:
+**`git commit`** — `pre-commit`:
 
-- **`.ts`/`.tsx`**: ESLint --fix + Prettier
-- **`.js`/`.jsx`/`.json`/`.css`/`.md`**: Prettier
+- gitleaks no que vai ser commitado (exige a versão 8.20 ou mais nova; a 8.19 ignora o `--staged`)
+- lint-staged: ESLint --fix + Prettier em `.ts`/`.tsx`; Prettier em `.js`/`.jsx`/`.json`/`.css`/`.md`
+- Verificação de tipos (`pnpm run type-check`)
 
-**`git push`** — validações adicionais:
+**`git commit`** — `commit-msg`: commitlint (Conventional Commits, cabeçalho de até 72 caracteres).
 
-- Testes unitários (`pnpm run test:run`)
-- Verificação de tipos TypeScript (`tsc -b`)
-- Build de produção (`pnpm run build`)
+**`git push`** — `pre-push`: testes unitários (`pnpm run test`). O hook é pulado quando o push só
+apaga branches. O build e o E2E ficam no CI: um hook demorado derruba o push por SSH.
 
 ### CI (GitHub Actions)
 
@@ -566,6 +566,10 @@ rodam em paralelo, e cada `name:` é um check exigido para o merge:
 | Lighthouse (perf, a11y, boas práticas, SEO) | 3 execuções sobre o `dist/`, avaliadas pela mediana                             |
 
 O SonarCloud só roda quando o segredo `SONAR_TOKEN` existe.
+
+O workflow `.github/workflows/pr-title.yml` valida o título do PR com o commitlint (check
+"Título do PR (Conventional Commits)"), porque o título vira a mensagem do merge commit na `main`.
+Roda também quando o título é editado.
 
 ### Padrões de código
 
