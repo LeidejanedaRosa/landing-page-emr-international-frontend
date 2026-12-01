@@ -42,7 +42,9 @@ Registro de decisões de tooling, configuração e arquitetura com contexto, alt
 
 **Alternativa rejeitada**: manter o `~/.local/bin/gitleaks` como plano B no `pre-commit`. Ele
 veio do faladoria, não de uma falha real aqui: o `command -v` já encontra o binário, e o template
-não tem esse caminho.
+não tem esse caminho. Requisito que fica: o `gitleaks` precisa estar no `PATH`. Instalado em
+`~/.local/bin`, essa pasta precisa estar no `PATH` (o `~/.profile` do Ubuntu já a inclui quando ela
+existe); senão, o `pre-commit` bloqueia o commit com "gitleaks não encontrado".
 
 **Consequência**: o check "Título do PR (Conventional Commits)" é um job novo. O
 `setup-github.mjs` precisa rodar de novo com ele na lista de `--check`, senão o ruleset não o
