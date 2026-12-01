@@ -16,13 +16,31 @@ na lista de execuções.
 **Causa raiz**: a proteção clássica da `main` exigia os 7 checks pelo nome (`name:` dos jobs do
 CI antigo). O CI novo não produz esses nomes, então eles nunca são reportados.
 
-**Solução**: com o PR verde, rodar o `setup-github.mjs` com os nomes novos (cria o ruleset) e só
-depois apagar a proteção clássica (`gh api -X DELETE repos/<dono>/<repo>/branches/main/protection`),
-guardando um backup do `GET` antes.
+**Solução**: com o PR verde, aplicar o ruleset com os nomes novos e só depois apagar a proteção
+clássica. O script `scripts/setup-github.mjs` fica no repositório `react-vite-template`, não
+neste; roda a partir de um clone dele:
 
-**Regra prática**: nome de job é contrato. Criou ou renomeou job, rodar o `setup-github.mjs` com
-todos os `--check` de hoje. Ver [DECISIONS](DECISIONS.md) — "CI no formato do template: 4 jobs e
-ruleset".
+```bash
+# Backup da proteção clássica, para poder voltar atrás
+gh api repos/<dono>/<repo>/branches/main/protection > protection-backup.json
+
+# No clone do react-vite-template: conferir com --dry-run e depois aplicar sem ele
+node scripts/setup-github.mjs <dono>/<repo> \
+  --check "Lint, tipos, testes e build" \
+  --check "Dependências e segredos" \
+  --check "E2E (chromium, firefox, webkit)" \
+  --check "Lighthouse (perf, a11y, boas práticas, SEO)" \
+  --check "Título do PR (Conventional Commits)" \
+  --check "Vercel"
+
+# Só depois de o ruleset existir
+gh api -X DELETE repos/<dono>/<repo>/branches/main/protection
+```
+
+**Regra prática**: nome de job é contrato. Criou ou renomeou job, rodar o mesmo comando com
+todos os `--check` exigidos hoje (`gh api repos/<dono>/<repo>/rulesets/<id>`): sem eles, o
+ruleset é regravado sem a exigência de CI verde. Ver [DECISIONS](DECISIONS.md) — "CI no formato
+do template: 4 jobs e ruleset".
 
 ---
 
