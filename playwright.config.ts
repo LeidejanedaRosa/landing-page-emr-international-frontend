@@ -1,64 +1,48 @@
 /// <reference types="node" />
 import { defineConfig, devices } from '@playwright/test'
 
-/**
- * @see https://playwright.dev/docs/test-configuration
- */
+const isCI = !!process.env.CI
+// PLAYWRIGHT_BASE_URL aponta para um site já no ar (test:e2e:prod); aí não há servidor local.
+const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL
+const baseURL = externalBaseURL || 'http://localhost:3000'
+
 export default defineConfig({
   testDir: './tests',
   /*
    * performance.spec.ts measures Core Web Vitals and must run against a
    * production build on Chromium only — that is playwright.perf.config.ts
-   * (`pnpm run test:e2e:perf`). Running it here (dev server, every browser)
+   * (`pnpm run test:e2e:perf`). Running it here (every browser)
    * produces meaningless, flaky timings.
    */
   testIgnore: '**/performance.spec.ts',
-  /* Run tests in files in parallel (serial on CI to conserve resources) */
-  fullyParallel: !process.env.CI,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Global timeout for each test */
+  fullyParallel: !isCI,
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 0,
+  workers: isCI ? 1 : undefined,
+  // No CI, o reporter `github` anota a falha na linha do teste, dentro do PR.
+  reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'html',
   timeout: 60 * 1000,
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000',
-
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    baseURL,
     trace: 'on-first-retry',
-
-    /* Take screenshot on failure */
     screenshot: 'only-on-failure',
-
-    /* Record video on failure */
     video: 'retain-on-failure',
-
-    /* Global navigation timeout */
     navigationTimeout: 30000,
-
-    /* Global action timeout */
     actionTimeout: 15000,
   },
-
-  /* Configure projects for major browsers */
   projects: [
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
-
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
     },
-
-    /* Test against mobile viewports. */
     {
       name: 'Mobile Chrome',
       use: { ...devices['Pixel 5'] },
@@ -67,29 +51,14 @@ export default defineConfig({
       name: 'Mobile Safari',
       use: { ...devices['iPhone 12'] },
     },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
   ],
-
-  /*
-   * Run the local dev server before the tests — unless PLAYWRIGHT_BASE_URL is
-   * set, in which case the tests target that URL and the caller owns the server
-   * (e.g. the SEO workflow serves the production build itself).
-   */
-  webServer: process.env.PLAYWRIGHT_BASE_URL
+  // No CI os testes rodam contra o build de produção (vite preview), que é o que vai ao ar.
+  webServer: externalBaseURL
     ? undefined
     : {
-        command: 'pnpm run dev',
-        url: 'http://localhost:3000',
-        reuseExistingServer: !process.env.CI,
+        command: isCI ? 'pnpm run preview --strictPort' : 'pnpm run dev',
+        url: baseURL,
+        reuseExistingServer: !isCI,
         timeout: 120 * 1000,
       },
 })

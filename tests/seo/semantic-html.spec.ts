@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test'
 test.describe('Semantic HTML Structure Tests', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' })
-    await page.locator('header').waitFor({ timeout: 15000 })
+    // Pelo papel, não pela tag: seções lazy também têm <header>, e a contagem depende de quantas já montaram.
+    await page.getByRole('banner').waitFor({ timeout: 15000 })
     await page.locator('main').waitFor({ timeout: 15000 })
     await page.waitForLoadState('load')
   })

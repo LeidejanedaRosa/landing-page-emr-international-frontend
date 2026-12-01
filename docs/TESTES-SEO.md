@@ -87,13 +87,13 @@ Todos os testes são baseados em:
 
 ## Quando os Testes São Executados
 
-| Evento                               | O que roda                                                        |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `git commit`                         | ESLint + Prettier (via Husky `pre-commit` + lint-staged)          |
-| `git push`                           | Testes unitários + TypeScript + build (via Husky `pre-push`)      |
-| Pull Request / push `main` ou `beta` | Pipeline completo de CI com testes E2E e SEO (via GitHub Actions) |
-| Antes do deploy                      | `pnpm run pre-deploy` (validação de dados da empresa)             |
-| Manualmente                          | `pnpm run test:seo` a qualquer momento                            |
+| Evento                        | O que roda                                                              |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| `git commit`                  | ESLint + Prettier (via Husky `pre-commit` + lint-staged)                |
+| `git push`                    | Testes unitários + TypeScript + build (via Husky `pre-push`)            |
+| Pull Request / push na `main` | Job "E2E (chromium, firefox, webkit)" do CI, contra o build de produção |
+| Antes do deploy               | `pnpm run pre-deploy` (validação de dados da empresa)                   |
+| Manualmente                   | `pnpm run test:seo` a qualquer momento                                  |
 
 > Os testes E2E/SEO com Playwright **não rodam no commit** — eles são lentos demais para isso. Rodam no push (CI) e manualmente.
 
