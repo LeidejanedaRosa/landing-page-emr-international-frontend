@@ -4,6 +4,49 @@ Registro de decisões de tooling, configuração e arquitetura com contexto, alt
 
 ---
 
+## 2026-12-01 — Alertas moderados: `terser` e `minimatch` corrigidos, `glob` aceito
+
+**Contexto**: o `pnpm audit` reportava 6 advisories moderados (o GHSA-c6wh, publicado em
+2026-12-04, entrou antes do merge), todos em dependências de desenvolvimento e build. O CI não
+quebrava (`--audit-level high`), mas o Dependabot abria alertas.
+
+| Pacote             | Advisory            | Vem de                                                                      | Versão corrigida |
+| ------------------ | ------------------- | --------------------------------------------------------------------------- | ---------------- |
+| `terser` 5.51.2    | GHSA-6jpm-p5cq-9q44 | `vite`, `@rollup/plugin-terser`                                             | 5.51.3           |
+| `minimatch` 10.2.6 | GHSA-g3hv-75wg-m249 | `@typescript-eslint/typescript-estree` 8.72                                 | 11.0.1           |
+| `minimatch` 10.2.6 | GHSA-c859-jr93-m5j4 | idem                                                                        | 11.0.8           |
+| `glob` 11.1.0      | GHSA-3g3m-2fjr-6pw4 | `vite-plugin-pwa` → `workbox-build` 7.4.1                                   | 13.0.7           |
+| `glob` 13.0.7      | GHSA-qxr8-q827-836c | `storybook` 10 → docgen 0.7.0                                               | 14.0.6           |
+| `glob` 7, 11 e 13  | GHSA-c6wh-w8c3-cv3g | os dois acima, `rollup-plugin-copy` → `globby` 10, `@lhci/cli` → `rimraf` 3 | 14.0.6           |
+
+**Decisão**:
+
+1. `terser` 5.51.4 editado à mão no lockfile (as dependências são as mesmas da 5.51.2;
+   `integrity` conferido com `npm view terser@5.51.4 dist.integrity`). O
+   `pnpm update terser --depth Infinity` reescrevia as faixas de 40 pacotes no `package.json`.
+2. `@typescript-eslint/*` de `^8.46.3` para `^8.74.0` via `pnpm add -D`. A 8.74 pede
+   `minimatch@^11.0.1` e resolve para a 11.0.10, que corrige os dois advisories.
+3. `glob` aceito, sem override. Não há versão corrigida dentro das faixas declaradas: o
+   `workbox-build` 7.4.1, o `rollup-plugin-copy` 3.5.0 e o `@lhci/cli` 0.16.1 são as últimas
+   versões e pedem glob 7 ou 11; o `storybook` 10 trava o docgen em `^0.7.0`. Os três advisories
+   exigem padrão `ignore` vindo de fora, caminho com chaves (`{}`) na pasta de busca ou
+   cancelamento por `AbortSignal`; aqui o glob só varre arquivos do próprio repositório, com
+   padrões nossos, no build. Alertas fechados no Dependabot como risco tolerável.
+
+**Alternativa rejeitada**: `overrides` forçando `glob@>=14.0.6`. É salto de major dentro do
+`workbox-build`, que gera o service worker no build de produção. Uma mudança de API do glob
+poderia gerar a lista de pré-cache errada sem quebrar build nem teste.
+
+**Rever quando**: o `workbox-build`, o `rollup-plugin-copy` ou o `@lhci/cli` aceitarem `glob`
+≥ 14, ou o `storybook` subir para a 11 (que não usa mais o docgen).
+
+**Validação**: `pnpm install --frozen-lockfile` aceitou o lockfile; `pnpm audit` ficou só com
+os 3 advisories do `glob`; lint, `type-check`, 1749 testes e build passaram. O `glob` já usava
+o `minimatch` 11.0.10 antes (override `minimatch@>=10.0.0` do #46), então a cópia 10.2.6 que
+saiu do lockfile só servia ao `@typescript-eslint`.
+
+---
+
 ## 2026-12-01 — Hooks, commitlint 21 e título do PR no formato do template
 
 **Contexto**: os hooks e o commitlint estavam diferentes do `react-vite-template`:
