@@ -4,6 +4,30 @@ Registro de decisões de tooling, configuração e arquitetura com contexto, alt
 
 ---
 
+## 2026-12-10 — Dependabot version updates mensal, no formato do template
+
+**Contexto**: o repositório tinha só os alertas e as correções de segurança do Dependabot, como
+dizia o padrão antigo ("projeto em construção: só alertas, version updates gera ruído"). Em
+2026-12-10 o padrão mudou: todo repositório tem version updates, porque os projetos usam muitas
+bibliotecas e elas não param de mudar. Sem isso, a atualização acumula e vira um salto grande e
+arriscado de uma vez.
+
+**Decisão**: `.github/dependabot.yml` igual ao do `react-vite-template`:
+
+- mensal, com minor e patch agrupados num PR por ecossistema (`npm` e `github-actions`);
+- cada major num PR próprio, porque major pede leitura do changelog;
+- labels `chore` e `ci`, mensagem no formato do commitlint;
+- `lint-staged` abaixo da 17.6: a 17.6 põe no commit qualquer arquivo rastreado que mude durante
+  o hook, não só os da config (decisão do template de 2026-12-04).
+
+**Alternativas rejeitadas**:
+
+- Semanal: quatro vezes mais PRs para o mesmo resultado. Correção de segurança não espera o mês:
+  chega pelos security updates, ligados à parte.
+- Continuar sem version updates: era o padrão antigo, substituído.
+
+---
+
 ## 2026-12-01 — Alertas moderados: `terser` e `minimatch` corrigidos, `glob` aceito
 
 **Contexto**: o `pnpm audit` reportava 6 advisories moderados (o GHSA-c6wh, publicado em
